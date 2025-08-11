@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page Not Found</title>
+<style>
+    body {
+        margin: 0;
+        background-color: #349eeb;
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    .icon {
+		  color: white;
+		  font-size: 50px;
+    }
+    .message {
+        font-size: 0.7rem;
+        color: #349eeb;
+        padding: 5px;
+        border-radius: 5px;
+        animation: fadeLoop 1s infinite;
+			font-weight: bold;
+			background-color: white;
+			border-radius: 10px;
+    }
+    @keyframes fadeLoop {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 1; }
+    }
+</style>
+</head>
+<body>
+    <div class="icon">???</div>
+    <p style="font-size: 25px;">This Page Does Not Exist Or No Longer Exist</p>
+	<div class="message">Loading error ID...</div>
+
+<script>
+  function generateRandomId(length = 55) {
+    const chars = '0123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  let id = params.get('error_id'); // using error_id directly
+
+  if (!id) {
+    id = generateRandomId();
+
+    // Create the new query string
+    let newQuery = `/error?errortype=page_not_found(bad_request=id=${id})`;
+
+    // If parentheses cause issues, replace with ??
+    try {
+      new URL(window.location.origin + newQuery);
+    } catch (e) {
+      newQuery = `/error?errortype=bad_request?error_id=${id}`;
+    }
+
+    // Update URL without reloading
+    window.history.replaceState(null, '', newQuery);
+  }
+
+  document.querySelector('.message').textContent = `(error_id=${id})`;
+</script>
+</body>
+</html>
